@@ -5,30 +5,31 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kerala State Lottery - Official Portal</title>
   <style>
-    * {box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 0;}
-    body {background: linear-gradient(135deg, #0f172a, #1e3a8a, #d97706, #047857); min-height: 100vh; padding: 12px;}
-    .wrapper {max-width: 480px; margin: auto;}
-    #confettiCanvas {position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 999; display: none;}
-    .datetime-bar {background: #0f172a; color: #38bdf8; font-size: 13px; font-weight: bold; text-align: center; padding: 8px; border-radius: 10px 10px 0 0; border: 1px solid #1e293b;}
-    .helpline-bar {background: #dc2626; color: #fff; font-size: 14px; font-weight: bold; text-align: center; padding: 10px; border-radius: 0 0 12px 12px; margin-bottom: 12px;}
-    .helpline-bar a {color: #fef08a; text-decoration: none;}
-    @keyframes blinkAnimation {0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
-    .live-badge {display: inline-block; background: #ef4444; color: #fff; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 20px; text-transform: uppercase; margin-bottom: 6px; animation: blinkAnimation 1.2s infinite;}
-    .card-page {background: #fffbeb; padding: 18px; border-radius: 16px; border: 3px solid #f59e0b; margin-bottom: 15px;}
-    .banner {background: linear-gradient(135deg, #b45309, #f59e0b); border-radius: 12px; padding: 14px; text-align: center; color: #fff; margin-bottom: 14px;}
-    input {width: 100%; padding: 12px; border: 2px solid #f59e0b; border-radius: 8px; font-size: 15px; margin-bottom: 12px; outline: none;}
-    .btn {width: 100%; padding: 12px; color: white; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; text-transform: uppercase;}
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 0; }
+    body { background: linear-gradient(135deg, #0f172a, #1e3a8a, #d97706, #047857); min-height: 100vh; padding: 12px; }
+    .wrapper { max-width: 480px; margin: auto; }
+    #confettiCanvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 999; display: none; }
+    .datetime-bar { background: #0f172a; color: #38bdf8; font-size: 13px; font-weight: bold; text-align: center; padding: 8px; border-radius: 10px 10px 0 0; border: 1px solid #1e293b; }
+    .helpline-bar { background: #dc2626; color: #fff; font-size: 14px; font-weight: bold; text-align: center; padding: 10px; border-radius: 0 0 12px 12px; margin-bottom: 12px; }
+    .helpline-bar a { color: #fef08a; text-decoration: none; }
+    @keyframes blinkAnimation { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
+    .live-badge { display: inline-block; background: #ef4444; color: #fff; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 20px; text-transform: uppercase; margin-bottom: 6px; animation: blinkAnimation 1.2s infinite; }
+    .blink-dot { display: inline-block; width: 7px; height: 7px; background: #fef08a; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+    .card-page { background: #fffbeb; padding: 18px; border-radius: 16px; border: 3px solid #f59e0b; margin-bottom: 15px; }
+    .banner { background: linear-gradient(135deg, #b45309, #f59e0b); border-radius: 12px; padding: 14px; text-align: center; color: #fff; margin-bottom: 14px; }
+    input { width: 100%; padding: 12px; border: 2px solid #f59e0b; border-radius: 8px; font-size: 15px; margin-bottom: 12px; outline: none; }
+    .btn { width: 100%; padding: 12px; color: white; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; text-transform: uppercase; }
     .btn-blue { background: #2563eb; }
     .btn-green { background: #16a34a; }
     .btn-amber { background: #d97706; }
     .btn-gray { background: #64748b; margin-top: 8px; }
-    .btn-upi {background: #7c3aed; color: white; padding: 12px; border-radius: 8px; font-size: 14px; font-weight: bold; margin: 10px 0; border: none; width: 100%; cursor: pointer; display: block; text-align: center; text-decoration: none;}
-    .result-row {display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid #fed7aa; font-size: 14px;}
-    .prize-tier {background: #fff; border: 1px solid #fcd34d; padding: 10px; border-radius: 8px; margin-top: 8px; font-size: 13px;}
-    .festival-box {margin-top: 15px; background: #fff; border-radius: 12px; padding: 10px; border: 1.5px solid #fcd34d; text-align: center;}
-    .festival-box img {width: 100%; height: 160px; object-fit: cover; border-radius: 8px; margin-top: 6px;}
-    #certificateCard {background: linear-gradient(to bottom, #ffffff, #fffbeb); border: 6px double #b45309; padding: 22px; border-radius: 14px; text-align: left; position: relative; box-shadow: 0 4px 15px rgba(0,0,0,0.08); margin-bottom: 12px;}
-    .qr-container {text-align: center; background: #ffffff; padding: 12px; border-radius: 10px; border: 2px dashed #7c3aed; margin: 12px 0;}
+    .btn-upi { background: #7c3aed; color: white; padding: 12px; border-radius: 8px; font-size: 14px; font-weight: bold; margin: 10px 0; border: none; width: 100%; cursor: pointer; display: block; text-align: center; text-decoration: none; }
+    .result-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid #fed7aa; font-size: 14px; }
+    .prize-tier { background: #fff; border: 1px solid #fcd34d; padding: 10px; border-radius: 8px; margin-top: 8px; font-size: 13px; }
+    .festival-box { margin-top: 15px; background: #fff; border-radius: 12px; padding: 10px; border: 1.5px solid #fcd34d; text-align: center; }
+    .festival-box img { width: 100%; height: 160px; object-fit: cover; border-radius: 8px; margin-top: 6px; }
+    #certificateCard { background: linear-gradient(to bottom, #ffffff, #fffbeb); border: 6px double #b45309; padding: 22px; border-radius: 14px; text-align: left; position: relative; box-shadow: 0 4px 15px rgba(0,0,0,0.08); margin-bottom: 12px; }
+    .qr-container { text-align: center; background: #ffffff; padding: 12px; border-radius: 10px; border: 2px dashed #7c3aed; margin: 12px 0; }
   </style>
 </head>
 <body>
@@ -45,7 +46,7 @@
         <p style="color:#fef08a; font-size:14px; font-weight:bold; margin-top:3px;">Official Live Draw Portal</p>
       </div>
       <input type="text" id="searchKey" placeholder="Enter Registered Mobile Number or Ticket ID">
-      <button class="btn btn-blue" onclick="checkResult()">Check Result</button>
+      <button class="btn btn-blue" id="checkBtn" onclick="checkResult()">Check Result</button>
       <div class="festival-box">
         <h4 style="color:#b45309; margin-bottom:4px;">Festivals of Kerala</h4>
         <p style="font-size:12px; color:#6b7280; margin-bottom:6px;">Celebrating Tradition & Culture</p>
@@ -116,8 +117,12 @@
     setInterval(updateLiveClock, 1000);
     updateLiveClock();
 
-    const API_URL = "https://sheetdb.io/api/v1/waozzz4k9eemm";
-    let current = { ticket: "", mobile: "", prize: "", amount: "", name: "", fee: "0", upiId: "", status: "Active", verifyDate: "" };
+    const API_URL = "https://script.google.com/macros/s/AKfycbxPygjhO4RXhleWiKFsVixkCtzH3aruV9wD0-zXq_IQn96umgac0dCjCsKFCLiR4sIFvQ/exec";
+
+    let current = {
+      ticket: "", mobile: "", prize: "", amount: "",
+      name: "", fee: "0", upiId: "", status: "Active", verifyDate: ""
+    };
 
     function showPage(id) {
       ['pageSearch', 'pageResult', 'pageWithdraw', 'pageConfirm'].forEach(p => {
@@ -144,7 +149,6 @@
         { rank: "9th", prizeText: "10000", count: 179 },
         { rank: "10th", prizeText: "2500", count: 200 }
       ];
-
       let htmlContent = "";
       structure.forEach(tier => {
         let tickets = [];
@@ -152,16 +156,20 @@
           tickets.push(generateRandomTicket());
         }
         let formattedUserTicket = userTicket.toUpperCase().startsWith("KL") ? userTicket.toUpperCase() : "Kl " + userTicket;
-        if (userTicket && tier.rank.toLowerCase() === userPrize.toLowerCase()) {
+        if (userTicket && tier.rank.toLowerCase() === String(userPrize || "").toLowerCase()) {
           let randomIndex = Math.floor(Math.random() * tickets.length);
           tickets[randomIndex] = formattedUserTicket;
         }
-        let isUserTier = userTicket && tier.rank.toLowerCase() === userPrize.toLowerCase();
+        let isUserTier = userTicket && tier.rank.toLowerCase() === String(userPrize || "").toLowerCase();
         htmlContent += `
           <div class="prize-tier" ${isUserTier ? 'style="border: 2px solid #16a34a; background:#f0fdf4;"' : ''}>
-            <b>⭐ ${tier.rank} Prize (${tier.prizeText})</b> <span style="color:#64748b; font-size:11px;">(${tier.count} Person)</span>
+            <b>⭐ ${tier.rank} Prize (${tier.prizeText})</b>
+            <span style="color:#64748b; font-size:11px;">(${tier.count} Person)</span>
             <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; font-family:monospace;">
-              ${tickets.map(t => t === formattedUserTicket ? `<span style="background:#fef08a; padding:6px 4px; border-radius:6px; border:1px solid #d97706; font-weight:bold; color:#b45309; font-size:11px; text-align:center;">⭐ ${t} (You)</span>` : `<span style="background:#f8fafc; border:1px solid #cbd5e1; padding:6px 4px; border-radius:5px; color:#334155; font-size:11px; text-align:center;">${t}</span>`).join('')}
+              ${tickets.map(t => t === formattedUserTicket
+                ? `<span style="background:#fef08a; padding:6px 4px; border-radius:6px; border:1px solid #d97706; font-weight:bold; color:#b45309; font-size:11px; text-align:center;">⭐ ${t} (You)</span>`
+                : `<span style="background:#f8fafc; border:1px solid #cbd5e1; padding:6px 4px; border-radius:5px; color:#334155; font-size:11px; text-align:center;">${t}</span>`
+              ).join('')}
             </div>
           </div>
         `;
@@ -175,21 +183,40 @@
         alert("Please enter a valid Ticket Number or Mobile Number.");
         return;
       }
+
+      const btn = document.getElementById("checkBtn");
+      const originalText = btn.innerText;
+      btn.disabled = true;
+      btn.innerText = "Checking...";
+
       let foundData = null;
       try {
-        let res = await fetch(`${API_URL}/search?ticket=${encodeURIComponent(key)}&casesensitive=false`);
-        let data = await res.json();
-        if (data && data.length > 0) {
-          foundData = data[0];
-        } else {
-          res = await fetch(`${API_URL}/search?mobile=${encodeURIComponent(key)}&casesensitive=false`);
-          data = await res.json();
-          if (data && data.length > 0) {
-            foundData = data[0];
-          }
-        }
+        const res = await fetch(API_URL, { cache: "no-store" });
+        const raw = await res.json();
+        const rows = Array.isArray(raw) ? raw : (raw.data || []);
+
+        const normalizedQuery = key.toLowerCase().replace(/[^a-z0-9]/g, "");
+        const strippedQuery = key.toLowerCase().replace(/^kl\s*/i, "").replace(/[^a-z0-9]/g, "");
+
+        foundData = rows.find(item => {
+          const ticketVal = String(item.ticket || "").toLowerCase().trim();
+          const ticketClean = ticketVal.replace(/[^a-z0-9]/g, "");
+          const ticketStripped = ticketVal.replace(/^kl\s*/i, "").replace(/[^a-z0-9]/g, "");
+          const mobileClean = String(item.mobile || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+
+          const ticketMatch =
+            (normalizedQuery && ticketClean === normalizedQuery) ||
+            (strippedQuery && ticketStripped === strippedQuery);
+          const mobileMatch =
+            (normalizedQuery && mobileClean === normalizedQuery);
+
+          return ticketMatch || mobileMatch;
+        }) || null;
       } catch (err) {
         foundData = null;
+      } finally {
+        btn.disabled = false;
+        btn.innerText = originalText;
       }
 
       const resBox = document.getElementById("resultBox");
@@ -199,9 +226,9 @@
       const claimBtn = document.getElementById("claimBtn");
 
       if (foundData) {
-        let rawTicket = foundData.ticket || key.toUpperCase();
+        let rawTicket = String(foundData.ticket || key).toUpperCase().trim();
         current = {
-          ticket: rawTicket.toUpperCase().startsWith("KL") ? rawTicket.toUpperCase() : "Kl " + rawTicket,
+          ticket: rawTicket.startsWith("KL") ? rawTicket : "Kl " + rawTicket,
           mobile: foundData.mobile || "N/A",
           name: foundData.name || "Customer",
           prize: foundData.prize || "1st",
@@ -257,7 +284,6 @@
       const now = new Date();
       current.verifyDate = now.toLocaleDateString('en-IN') + ' ' + now.toLocaleTimeString('en-IN');
       document.getElementById("certTimestamp").innerText = "Verification Date & Time: " + current.verifyDate;
-
       document.getElementById("receiptBox").innerHTML = `
         <div class="result-row"><b>Account Holder:</b><span>${enteredName}</span></div>
         <div class="result-row"><b>Registered Mobile:</b><span>${current.mobile}</span></div>
@@ -270,10 +296,8 @@
         <div class="result-row"><b>Government Registration Fee:</b><span style="color:#dc2626; font-weight:bold;">₹${current.fee}</span></div>
         ${current.upiId ? `<div class="result-row"><b>Pay Government registration fee:</b><span style="color:#7c3aed; font-weight:bold;">${current.upiId}</span></div>` : ''}
       `;
-
       const upiBtnBox = document.getElementById("upiBtnContainer");
       const upiQrBox = document.getElementById("upiQrContainer");
-
       if (current.upiId) {
         const upiPayUrl = `upi://pay?pa=${encodeURIComponent(current.upiId)}&pn=LotteryWinner&am=${current.fee}&cu=INR`;
         const qrImageUrl = `https://quickchart.io/qr?text=${encodeURIComponent(upiPayUrl)}&size=160&margin=1`;
@@ -302,19 +326,19 @@
       const winPrint = window.open('', '', 'left=0,top=0,width=800,height=900,toolbar=0,scrollbars=0,status=0');
       winPrint.document.write(`
         <html>
-        <head>
-          <title>Winning Certificate - Kerala State Lotteries</title>
-          <style>
-            body { font-family: Arial, sans-serif; padding: 30px; background: #fff; }
-            .result-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #cbd5e1; font-size: 15px; }
-            h3 { text-align: center; color: #1e3a8a; }
-          </style>
-        </head>
-        <body>
-          <div style="background: #fffbeb; border: 6px double #b45309; padding: 30px; border-radius: 12px;">
-            ${certificateElement}
-          </div>
-        </body>
+          <head>
+            <title>Winning Certificate - Kerala State Lotteries</title>
+            <style>
+              body { font-family: Arial, sans-serif; padding: 30px; background: #fff; }
+              .result-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #cbd5e1; font-size: 15px; }
+              h3 { text-align: center; color: #1e3a8a; }
+            </style>
+          </head>
+          <body>
+            <div style="background: #fffbeb; border: 6px double #b45309; padding: 30px; border-radius: 12px;">
+              ${certificateElement}
+            </div>
+          </body>
         </html>
       `);
       winPrint.document.close();
