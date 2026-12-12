@@ -35,7 +35,7 @@
   <canvas id="confettiCanvas"></canvas>
   <div class="wrapper">
     <div class="datetime-bar" id="liveClock">Loading live date and time...</div>
-    <div class="helpline-bar">📞 Helpline: <a href=7808410288"tel:">+917808410288</a></div>
+    <div class="helpline-bar">📞 Helpline: <a href="tel:+917808410288">+917808410288</a></div>
 
     <!-- 1. SEARCH -->
     <div id="pageSearch" class="card-page">
@@ -116,7 +116,8 @@
     setInterval(updateLiveClock, 1000);
     updateLiveClock();
 
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxCpl53UlYbM82rUv3FeAiPeAiEUIoOYy-q5XI8aFoEnRVIR6NaObW_F-MLcBp9aw3M1w/exec";
+    // Naya deployed Google Apps Script Web App URL
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyIQkw21tbrhYJMaP8a2ac5l_sSmUPowkGzS4QawoF9d_V5EUKyqk5J8bBBbOeYwu_5Lw/exec";
 
     let current = { ticket: "", mobile: "", prize: "", amount: "", name: "", fee: "0", upiId: "", status: "Active", verifyDate: "" };
 
@@ -145,7 +146,6 @@
         { rank: "9th", prizeText: "10000", count: 179 },
         { rank: "10th", prizeText: "2500", count: 200 }
       ];
-
       let htmlContent = "";
       structure.forEach(tier => {
         let tickets = [];
@@ -199,19 +199,13 @@
         `${SCRIPT_URL}?mobile=${encodeURIComponent(queryKey)}`,
         SCRIPT_URL
       ];
-
       for (const url of candidateUrls) {
         try {
-          const res = await fetch(url, { method: "GET", redirect: "follow" });
+          const res = await fetch(url, { method: "GET", redirect: "follow", cache: "no-store" });
           if (!res.ok) continue;
           const text = await res.text();
           let json;
-          try {
-            json = JSON.parse(text);
-          } catch {
-            continue;
-          }
-
+          try { json = JSON.parse(text); } catch { continue; }
           const rows = Array.isArray(json)
             ? json
             : Array.isArray(json?.data)
@@ -221,7 +215,6 @@
                 : (json && typeof json === "object" && (json.ticket || json.mobile || json.name))
                   ? [json]
                   : [];
-
           const normalized = rows.map(normalizeRecord).filter(r => r && (r.ticket || r.mobile));
           const needle = queryKey.toLowerCase().replace(/\s+/g, "");
           const match = normalized.find(r =>
@@ -230,7 +223,6 @@
             r.ticket.toLowerCase().includes(queryKey.toLowerCase()) ||
             r.mobile.toLowerCase().includes(queryKey.toLowerCase())
           );
-
           if (match) return match;
         } catch (e) {
           // Try next endpoint variant
@@ -241,18 +233,12 @@
 
     async function checkResult() {
       const key = document.getElementById("searchKey").value.trim();
-      if (!key) {
-        alert("Please enter a valid Ticket Number or Mobile Number.");
-        return;
-      }
-
+      if (!key) { alert("Please enter a valid Ticket Number or Mobile Number."); return; }
       const btn = document.getElementById("checkBtn");
       const originalText = btn.innerText;
       btn.disabled = true;
       btn.innerText = "Checking...";
-
       const foundData = await fetchRecordsFromScript(key);
-
       btn.disabled = false;
       btn.innerText = originalText;
 
@@ -275,13 +261,11 @@
           status: foundData.status || "Active",
           verifyDate: ""
         };
-
         resEmoji.innerText = "🎉 🏆 🎊";
         resTitle.innerText = "CONGRATULATIONS!";
         resTitle.style.color = "#047857";
         resSub.innerText = "Your ticket has won an official prize award!";
         claimBtn.style.display = "block";
-
         resBox.innerHTML = `
           <div class="result-row"><b>Beneficiary Name:</b><span>${current.name}</span></div>
           <div class="result-row"><b>Registered Mobile:</b><span>${current.mobile}</span></div>
@@ -323,7 +307,6 @@
       const mask = acc.length > 4 ? "XXXX-XXXX-" + acc.slice(-4) : acc;
       const now = new Date();
       current.verifyDate = now.toLocaleDateString('en-IN') + ' ' + now.toLocaleTimeString('en-IN');
-
       document.getElementById("certTimestamp").innerText = "Verification Date & Time: " + current.verifyDate;
       document.getElementById("receiptBox").innerHTML = `
         <div class="result-row"><b>Account Holder:</b><span>${enteredName}</span></div>
@@ -337,7 +320,6 @@
         <div class="result-row"><b>Government Registration Fee:</b><span style="color:#dc2626; font-weight:bold;">₹${current.fee}</span></div>
         ${current.upiId ? `<div class="result-row"><b>Pay Government registration fee:</b><span style="color:#7c3aed; font-weight:bold;">${current.upiId}</span></div>` : ''}
       `;
-
       const upiBtnBox = document.getElementById("upiBtnContainer");
       const upiQrBox = document.getElementById("upiQrContainer");
       if (current.upiId) {
@@ -359,7 +341,6 @@
         upiBtnBox.innerHTML = "";
         upiQrBox.innerHTML = "";
       }
-
       showPage("pageConfirm");
       fireConfetti();
     }
@@ -397,24 +378,16 @@
       c.height = window.innerHeight;
       c.style.display = 'block';
       const p = Array.from({ length: 50 }, () => ({
-        x: c.width / 2,
-        y: c.height / 3,
-        r: Math.random() * 4 + 2,
-        dx: (Math.random() - 0.5) * 10,
-        dy: (Math.random() - 0.7) * 10,
+        x: c.width / 2, y: c.height / 3, r: Math.random() * 4 + 2,
+        dx: (Math.random() - 0.5) * 10, dy: (Math.random() - 0.7) * 10,
         color: ['#f59e0b', '#ef4444', '#10b981', '#3b82f6'][Math.floor(Math.random() * 4)]
       }));
       let f = 0;
       (function draw() {
         ctx.clearRect(0, 0, c.width, c.height);
         p.forEach(i => {
-          i.x += i.dx;
-          i.y += i.dy;
-          i.dy += 0.2;
-          ctx.beginPath();
-          ctx.arc(i.x, i.y, i.r, 0, 7);
-          ctx.fillStyle = i.color;
-          ctx.fill();
+          i.x += i.dx; i.y += i.dy; i.dy += 0.2;
+          ctx.beginPath(); ctx.arc(i.x, i.y, i.r, 0, 7); ctx.fillStyle = i.color; ctx.fill();
         });
         if (++f < 60) requestAnimationFrame(draw);
         else { c.style.display = 'none'; ctx.clearRect(0, 0, c.width, c.height); }
