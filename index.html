@@ -81,7 +81,6 @@
   </div>
 
   <script>
-    // Yahan apna Google Apps Script Web App URL daalein
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxPygjhO4RXhleWiKFsVixkCtzH3aruV9wD0-zXq_IQn96umgac0dCjCsKFCLiR4sIFvQ/exec";
 
     const msg = document.getElementById("msg");
@@ -92,7 +91,6 @@
     const mainContent = document.getElementById("mainContent");
     const loginMsg = document.getElementById("loginMsg");
 
-    // Login Check Logic
     function checkAuth() {
       if (sessionStorage.getItem("adminLoggedIn") === "true") {
         loginBox.style.display = "none";
@@ -129,16 +127,18 @@
       checkAuth();
     }
 
-    // Fetch Records from Google Sheet via Apps Script
     async function getData() {
       msg.innerText = "Loading data...";
       try {
-        const res = await fetch(SCRIPT_URL);
+        const res = await fetch(SCRIPT_URL, { cache: "no-store" });
         const data = await res.json();
         list.innerHTML = "";
+
         if (Array.isArray(data) && data.length > 0) {
           data.forEach(item => {
             const tkt = item.ticket || "";
+            const safeTkt = String(tkt).replace(/'/g, "\\'");
+            const name = item.name || "";
             const mobile = item.mobile || "";
             const amount = item.amount || "";
             const fee = item.fee || "";
@@ -148,7 +148,7 @@
             list.innerHTML += `
               <tr>
                 <td><b>${tkt}</b></td>
-                <td>${item.name || ""}</td>
+                <td>${name}</td>
                 <td>${mobile}</td>
                 <td>${item.prize || ""}</td>
                 <td>₹${amount}</td>
@@ -157,7 +157,7 @@
                 <td>${status}</td>
                 <td>
                   <div class="action-btn">
-                    <button type="button" class="del-btn" onclick="delItem('${tkt}')">Delete</button>
+                    <button type="button" class="del-btn" onclick="delItem('${safeTkt}')">Delete</button>
                   </div>
                 </td>
               </tr>
@@ -172,7 +172,6 @@
       }
     }
 
-    // Save Record to Google Sheet
     form.onsubmit = async (e) => {
       e.preventDefault();
       btn.disabled = true;
@@ -207,10 +206,10 @@
       }
     };
 
-    // Delete Record from Google Sheet
     async function delItem(tkt) {
       if (!tkt || tkt === "undefined") return;
       if (!confirm("Kya aap sach me ise delete karna chahte hain?")) return;
+
       msg.innerText = "Deleting...";
       try {
         await fetch(SCRIPT_URL, {
@@ -226,7 +225,6 @@
       }
     }
 
-    // Initial run
     checkAuth();
   </script>
 </body>
