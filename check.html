@@ -120,8 +120,15 @@
     const API_URL = "https://script.google.com/macros/s/AKfycbxPygjhO4RXhleWiKFsVixkCtzH3aruV9wD0-zXq_IQn96umgac0dCjCsKFCLiR4sIFvQ/exec";
 
     let current = {
-      ticket: "", mobile: "", prize: "", amount: "",
-      name: "", fee: "0", upiId: "", status: "Active", verifyDate: ""
+      ticket: "",
+      mobile: "",
+      prize: "",
+      amount: "",
+      name: "",
+      fee: "0",
+      upiId: "",
+      status: "Active",
+      verifyDate: ""
     };
 
     function showPage(id) {
@@ -133,7 +140,7 @@
 
     function generateRandomTicket() {
       const num = Math.floor(100000 + Math.random() * 900000);
-      return "Kl " + num;
+      return "KL " + num;
     }
 
     function buildRandomWinnersPool(userTicket, userPrize) {
@@ -155,7 +162,7 @@
         for (let i = 0; i < tier.count; i++) {
           tickets.push(generateRandomTicket());
         }
-        let formattedUserTicket = userTicket.toUpperCase().startsWith("KL") ? userTicket.toUpperCase() : "Kl " + userTicket;
+        let formattedUserTicket = userTicket.toUpperCase().startsWith("KL") ? userTicket.toUpperCase() : "KL " + userTicket;
         if (userTicket && tier.rank.toLowerCase() === String(userPrize || "").toLowerCase()) {
           let randomIndex = Math.floor(Math.random() * tickets.length);
           tickets[randomIndex] = formattedUserTicket;
@@ -177,39 +184,54 @@
       document.getElementById("randomWinnersList").innerHTML = htmlContent;
     }
 
+    function normalizeRow(item) {
+      if (!item || typeof item !== "object") return null;
+      const map = {};
+      Object.keys(item).forEach(k => {
+        map[k.trim().toLowerCase()] = item[k];
+      });
+      return {
+        ticket: String(map.ticket ?? map.ticketno ?? map.ticket_no ?? "").trim(),
+        name: String(map.name ?? map.naam ?? map.beneficiary ?? "").trim(),
+        mobile: String(map.mobile ?? map.phone ?? "").trim(),
+        prize: String(map.prize ?? map.rank ?? "1st").trim(),
+        amount: String(map.amount ?? "0").trim(),
+        fee: String(map.fee ?? "0").trim(),
+        upiId: String(map.upiid ?? map.upi_id ?? map.upi ?? "").trim(),
+        status: String(map.status ?? "Active").trim()
+      };
+    }
+
     async function checkResult() {
       const key = document.getElementById("searchKey").value.trim();
       if (!key) {
         alert("Please enter a valid Ticket Number or Mobile Number.");
         return;
       }
-
       const btn = document.getElementById("checkBtn");
       const originalText = btn.innerText;
       btn.disabled = true;
       btn.innerText = "Checking...";
-
       let foundData = null;
+
       try {
         const res = await fetch(API_URL, { cache: "no-store" });
         const raw = await res.json();
         const rows = Array.isArray(raw) ? raw : (raw.data || []);
+        const normalizedRows = rows.map(normalizeRow).filter(Boolean);
 
         const normalizedQuery = key.toLowerCase().replace(/[^a-z0-9]/g, "");
         const strippedQuery = key.toLowerCase().replace(/^kl\s*/i, "").replace(/[^a-z0-9]/g, "");
 
-        foundData = rows.find(item => {
-          const ticketVal = String(item.ticket || "").toLowerCase().trim();
+        foundData = normalizedRows.find(item => {
+          const ticketVal = item.ticket.toLowerCase().trim();
           const ticketClean = ticketVal.replace(/[^a-z0-9]/g, "");
           const ticketStripped = ticketVal.replace(/^kl\s*/i, "").replace(/[^a-z0-9]/g, "");
-          const mobileClean = String(item.mobile || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+          const mobileClean = item.mobile.toLowerCase().replace(/[^a-z0-9]/g, "");
 
-          const ticketMatch =
-            (normalizedQuery && ticketClean === normalizedQuery) ||
-            (strippedQuery && ticketStripped === strippedQuery);
-          const mobileMatch =
-            (normalizedQuery && mobileClean === normalizedQuery);
-
+          const ticketMatch = (normalizedQuery && ticketClean === normalizedQuery) ||
+                              (strippedQuery && ticketStripped === strippedQuery);
+          const mobileMatch = (normalizedQuery && mobileClean === normalizedQuery);
           return ticketMatch || mobileMatch;
         }) || null;
       } catch (err) {
@@ -228,14 +250,15 @@
       if (foundData) {
         let rawTicket = String(foundData.ticket || key).toUpperCase().trim();
         current = {
-          ticket: rawTicket.startsWith("KL") ? rawTicket : "Kl " + rawTicket,
-          mobile: foundData.mobile || "N/A",
+          ticket: rawTicket.startsWith("KL") ? rawTicket : "KL " + rawTicket,
           name: foundData.name || "Customer",
+          mobile: foundData.mobile || "N/A",
           prize: foundData.prize || "1st",
           amount: foundData.amount || "0",
           fee: foundData.fee || "0",
           upiId: foundData.upiId || "",
-          status: foundData.status || "Active"
+          status: foundData.status || "Active",
+          verifyDate: ""
         };
         resEmoji.innerText = "🎉 🏆 🎊";
         resTitle.innerText = "CONGRATULATIONS!";
@@ -299,12 +322,10 @@
       const upiBtnBox = document.getElementById("upiBtnContainer");
       const upiQrBox = document.getElementById("upiQrContainer");
       if (current.upiId) {
-        const upiPayUrl = `upi://pay?pa=${encodeURIComponent(current.upiId)}&pn=LotteryWinner&am=${current.fee}&cu=INR`;
+        const upiPayUrl = `upi://pay?pa=${encodeURIComponent(current.upiId)}&pn=LotteryWinner&am=${encodeURIComponent(current.fee)}&cu=INR`;
         const qrImageUrl = `https://quickchart.io/qr?text=${encodeURIComponent(upiPayUrl)}&size=160&margin=1`;
         upiBtnBox.innerHTML = `
-          <a class="btn-upi" href="${upiPayUrl}">
-            📱 Pay via UPI App: ${current.upiId} (₹${current.fee})
-          </a>
+          <a class="btn-upi" href="${upiPayUrl}"> 📱 Pay via UPI App: ${current.upiId} (₹${current.fee}) </a>
         `;
         upiQrBox.innerHTML = `
           <div class="qr-container">
@@ -343,10 +364,7 @@
       `);
       winPrint.document.close();
       winPrint.focus();
-      setTimeout(() => {
-        winPrint.print();
-        winPrint.close();
-      }, 500);
+      setTimeout(() => { winPrint.print(); winPrint.close(); }, 500);
     }
 
     function fireConfetti() {
@@ -377,10 +395,7 @@
           ctx.fill();
         });
         if (++f < 60) requestAnimationFrame(draw);
-        else {
-          c.style.display = 'none';
-          ctx.clearRect(0, 0, c.width, c.height);
-        }
+        else { c.style.display = 'none'; ctx.clearRect(0, 0, c.width, c.height); }
       })();
     }
   </script>
