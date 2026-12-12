@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin - Data Entry</title>
+  <title>Admin - Data Entry (New 2027)</title>
   <style>
     body { font-family: sans-serif; background: #f3f4f6; margin: 15px; }
     .box { background: white; padding: 18px; border-radius: 8px; max-width: 650px; margin: 0 auto 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
@@ -41,10 +41,10 @@
     <div class="box">
       <button class="logout-btn" onclick="logout()">Logout</button>
       <div style="clear: both;"></div>
-      <h3>+ Google Sheet me Data Save Karein</h3>
+      <h3>+ New 2027 Sheet me Data Save Karein</h3>
       <form id="myform">
-        <input type="text" id="ticket" placeholder="Ticket No" required>
         <input type="text" id="name" placeholder="Naam" required>
+        <input type="text" id="ticket" placeholder="Ticket No" required>
         <input type="tel" id="mobile" placeholder="Mobile No" required>
         <input type="text" id="prize" placeholder="Prize Name" required>
         <input type="number" id="amount" placeholder="Prize Amount (₹)" required>
@@ -60,7 +60,7 @@
     </div>
 
     <div class="box" style="overflow-x: auto;">
-      <h3>Saved Records</h3>
+      <h3>Saved Records (New 2027)</h3>
       <table>
         <thead>
           <tr>
@@ -81,7 +81,8 @@
   </div>
 
   <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxPygjhO4RXhleWiKFsVixkCtzH3aruV9wD0-zXq_IQn96umgac0dCjCsKFCLiR4sIFvQ/exec";
+    // Yahan apna naya deployed Google Apps Script Web App URL daalein
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxCpl53UlYbM82rUv3FeAiPeAiEUIoOYy-q5XI8aFoEnRVIR6NaObW_F-MLcBp9aw3M1w/exec";
 
     const msg = document.getElementById("msg");
     const list = document.getElementById("list");
@@ -138,7 +139,6 @@
           data.forEach(item => {
             const tkt = item.ticket || "";
             const safeTkt = String(tkt).replace(/'/g, "\\'");
-            const name = item.name || "";
             const mobile = item.mobile || "";
             const amount = item.amount || "";
             const fee = item.fee || "";
@@ -148,7 +148,7 @@
             list.innerHTML += `
               <tr>
                 <td><b>${tkt}</b></td>
-                <td>${name}</td>
+                <td>${item.name || ""}</td>
                 <td>${mobile}</td>
                 <td>${item.prize || ""}</td>
                 <td>₹${amount}</td>
@@ -175,12 +175,12 @@
     form.onsubmit = async (e) => {
       e.preventDefault();
       btn.disabled = true;
-      msg.innerText = "Saving to Google Sheet...";
+      msg.innerText = "Saving to New 2027 sheet...";
 
       const row = {
         action: "create",
-        ticket: document.getElementById("ticket").value.trim(),
         name: document.getElementById("name").value.trim(),
+        ticket: document.getElementById("ticket").value.trim(),
         mobile: document.getElementById("mobile").value.trim(),
         prize: document.getElementById("prize").value.trim(),
         amount: document.getElementById("amount").value.trim(),
