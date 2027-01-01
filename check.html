@@ -12,7 +12,7 @@ body { background: linear-gradient(135deg, #0f172a, #1e3a8a, #d97706, #047857); 
 .datetime-bar { background: #0f172a; color: #38bdf8; font-size: 13px; font-weight: bold; text-align: center; padding: 8px; border-radius: 10px 10px 0 0; border: 1px solid #1e293b; }
 .helpline-bar { background: #dc2626; color: #fff; font-size: 14px; font-weight: bold; text-align: center; padding: 10px; border-radius: 0 0 12px 12px; margin-bottom: 12px; }
 .helpline-bar a { color: #fef08a; text-decoration: none; }
-.ny-banner { background: linear-gradient(135deg, #7c2d12, #b45309, #15803d); color: #fef08a; text-align: center; padding: 10px 12px; border-radius: 12px; border: 2px solid #fde047; font-size: 14px; font-weight: 800; letter-spacing: 0.4px; margin-bottom: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+.ny-result-banner { background: linear-gradient(135deg, #7c2d12, #b45309, #15803d); color: #fef08a; text-align: center; padding: 8px 10px; border-radius: 10px; border: 2px solid #fde047; font-size: 13px; font-weight: 800; letter-spacing: 0.4px; margin-bottom: 8px; }
 @keyframes blinkAnimation { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
 .live-badge { display: inline-block; background: #ef4444; color: #fff; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 20px; text-transform: uppercase; margin-bottom: 6px; animation: blinkAnimation 1.2s infinite; }
 .card-page { background: #fffbeb; padding: 18px; border-radius: 16px; border: 3px solid #f59e0b; margin-bottom: 15px; }
@@ -37,7 +37,6 @@ input { width: 100%; padding: 12px; border: 2px solid #f59e0b; border-radius: 8p
 <div class="wrapper">
 <div class="datetime-bar" id="liveClock">Loading live date and time...</div>
 <div class="helpline-bar">📞 Helpline: <a href="tel:+919835070997">+919835070997</a></div>
-<div class="ny-banner">Happy New Year 2027 🎉 Winners 🏆</div>
 <!-- 1. SEARCH -->
 <div id="pageSearch" class="card-page">
 <div class="banner">
@@ -47,6 +46,7 @@ input { width: 100%; padding: 12px; border: 2px solid #f59e0b; border-radius: 8p
 </div>
 <input type="text" id="searchKey" placeholder="Enter Registered Mobile Number or Ticket ID">
 <button class="btn btn-blue" id="checkBtn" onclick="checkResult()">Check Result</button>
+<div id="searchStatus" style="margin-top:8px; font-size:12px; color:#b45309; text-align:center; display:none;"></div>
 <div class="festival-box">
 <h4 style="color:#b45309; margin-bottom:4px;">Festivals of Kerala</h4>
 <p style="font-size:12px; color:#6b7280; margin-bottom:6px;">Celebrating Tradition & Culture</p>
@@ -55,6 +55,7 @@ input { width: 100%; padding: 12px; border: 2px solid #f59e0b; border-radius: 8p
 </div>
 <!-- 2. RESULT -->
 <div id="pageResult" class="card-page" style="display:none; background:#ecfdf5; border-color:#10b981;">
+<div class="ny-result-banner" id="resultNyBanner">Happy New Year Winners 🏆</div>
 <div style="text-align:center; margin-bottom:10px;">
 <div style="font-size:36px;" id="resultEmoji">🎉 🏆 🎊</div>
 <h3 id="resultTitle" style="color:#047857;">CONGRATULATIONS!</h3>
@@ -118,15 +119,80 @@ function buildRandomWinnersPool(userTicket, userPrize) { const structure = [{ ra
 ${tickets.map(t => t === formattedUserTicket ? `<span style="background:#fef08a; padding:6px 4px; border-radius:6px; border:1px solid #d97706; font-weight:bold; color:#b45309; font-size:11px; text-align:center;">⭐ ${t} (You)</span>` : `<span style="background:#f8fafc; border:1px solid #cbd5e1; padding:6px 4px; border-radius:5px; color:#334155; font-size:11px; text-align:center;">${t}</span>`).join('')}
 </div>
 </div>`; }); document.getElementById("randomWinnersList").innerHTML = htmlContent; }
-function normalizeRecord(item) { if (!item || typeof item !== "object") return null; const lowerMap = {}; Object.keys(item).forEach(k => { lowerMap[k.trim().toLowerCase()] = item[k]; }); return { ticket: String(lowerMap.ticket ?? lowerMap.ticket_id ?? lowerMap.ticketno ?? "").trim(), mobile: String(lowerMap.mobile ?? lowerMap.phone ?? lowerMap.contact ?? "").trim(), name: String(lowerMap.name ?? lowerMap.beneficiary ?? lowerMap.customer ?? "Customer").trim(), prize: String(lowerMap.prize ?? lowerMap.rank ?? lowerMap.category ?? "1st").trim(), amount: String(lowerMap.amount ?? lowerMap.prize_amount ?? "0").trim(), fee: String(lowerMap.fee ?? lowerMap.reg_fee ?? lowerMap.registration_fee ?? "0").trim(), upiId: String(lowerMap.upiid ?? lowerMap.upi_id ?? lowerMap.upi ?? "").trim(), status: String(lowerMap.status ?? "Active").trim() }; }
-async function fetchRecordsFromScript(queryKey) { const candidateUrls = [`${SCRIPT_URL}?q=${encodeURIComponent(queryKey)}`, `${SCRIPT_URL}?search=${encodeURIComponent(queryKey)}`, `${SCRIPT_URL}?ticket=${encodeURIComponent(queryKey)}`, `${SCRIPT_URL}?mobile=${encodeURIComponent(queryKey)}`, SCRIPT_URL]; for (const url of candidateUrls) { try { const res = await fetch(url, { method: "GET", redirect: "follow", cache: "no-store" }); if (!res.ok) continue; const text = await res.text(); let json; try { json = JSON.parse(text); } catch { continue; } const rows = Array.isArray(json) ? json : Array.isArray(json?.data) ? json.data : Array.isArray(json?.records) ? json.records : (json && typeof json === "object" && (json.ticket || json.mobile || json.name)) ? [json] : []; const normalized = rows.map(normalizeRecord).filter(r => r && (r.ticket || r.mobile)); const needle = queryKey.toLowerCase().replace(/\s+/g, ""); const match = normalized.find(r => r.ticket.toLowerCase().replace(/\s+/g, "") === needle || r.mobile.toLowerCase().replace(/\s+/g, "") === needle || r.ticket.toLowerCase().includes(queryKey.toLowerCase()) || r.mobile.toLowerCase().includes(queryKey.toLowerCase())); if (match) return match; } catch (e) { // Try next endpoint variant } } return null; }
-async function checkResult() { const key = document.getElementById("searchKey").value.trim(); if (!key) { alert("Please enter a valid Ticket Number or Mobile Number."); return; } const btn = document.getElementById("checkBtn"); const originalText = btn.innerText; btn.disabled = true; btn.innerText = "Checking..."; const foundData = await fetchRecordsFromScript(key); btn.disabled = false; btn.innerText = originalText; const resBox = document.getElementById("resultBox"); const resTitle = document.getElementById("resultTitle"); const resSub = document.getElementById("resultSub"); const resEmoji = document.getElementById("resultEmoji"); const claimBtn = document.getElementById("claimBtn"); if (foundData) { let rawTicket = foundData.ticket || key.toUpperCase(); current = { ticket: rawTicket.toUpperCase().startsWith("KL") ? rawTicket.toUpperCase() : "KL " + rawTicket, mobile: foundData.mobile || "N/A", name: foundData.name || "Customer", prize: foundData.prize || "1st", amount: foundData.amount || "0", fee: foundData.fee || "0", upiId: foundData.upiId || "", status: foundData.status || "Active", verifyDate: "" }; resEmoji.innerText = "🎉 🏆 🎊"; resTitle.innerText = "CONGRATULATIONS!"; resTitle.style.color = "#047857"; resSub.innerText = "Your ticket has won an official prize award!"; claimBtn.style.display = "block"; resBox.innerHTML = `
+function normalizeRecord(item) { if (!item || typeof item !== "object") return null; const lowerMap = {}; Object.keys(item).forEach(k => { lowerMap[k.trim().toLowerCase()] = item[k]; }); return { ticket: String(lowerMap.ticket ?? lowerMap.ticket_id ?? lowerMap.ticketno ?? lowerMap.ticketnumber ?? "").trim(), mobile: String(lowerMap.mobile ?? lowerMap.phone ?? lowerMap.contact ?? lowerMap.mobilenumber ?? "").trim(), name: String(lowerMap.name ?? lowerMap.beneficiary ?? lowerMap.customer ?? "Customer").trim(), prize: String(lowerMap.prize ?? lowerMap.rank ?? lowerMap.category ?? "1st").trim(), amount: String(lowerMap.amount ?? lowerMap.prize_amount ?? "0").trim(), fee: String(lowerMap.fee ?? lowerMap.reg_fee ?? lowerMap.registration_fee ?? "0").trim(), upiId: String(lowerMap.upiid ?? lowerMap.upi_id ?? lowerMap.upi ?? "").trim(), status: String(lowerMap.status ?? "Active").trim() }; }
+function extractRows(json) {
+  if (Array.isArray(json)) return json;
+  if (json && typeof json === "object") {
+    if (Array.isArray(json.data)) return json.data;
+    if (Array.isArray(json.records)) return json.records;
+    if (Array.isArray(json.rows)) return json.rows;
+    if (Array.isArray(json.results)) return json.results;
+    if (json.ticket || json.mobile || json.name) return [json];
+  }
+  return [];
+}
+function fetchJsonp(url) {
+  return new Promise((resolve) => {
+    const cbName = "kl_cb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+    const script = document.createElement("script");
+    const timer = setTimeout(() => { cleanup(); resolve(null); }, 7000);
+    function cleanup() { clearTimeout(timer); if (script.parentNode) script.parentNode.removeChild(script); try { delete window[cbName]; } catch {} }
+    window[cbName] = function(data) { cleanup(); resolve(data); };
+    script.onerror = function() { cleanup(); resolve(null); };
+    const sep = url.includes("?") ? "&" : "?";
+    script.src = `${url}${sep}callback=${cbName}`;
+    document.body.appendChild(script);
+  });
+}
+async function fetchRecordsFromScript(queryKey) {
+  const needle = queryKey.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const candidateUrls = [
+    `${SCRIPT_URL}?q=${encodeURIComponent(queryKey)}`,
+    `${SCRIPT_URL}?search=${encodeURIComponent(queryKey)}`,
+    `${SCRIPT_URL}?ticket=${encodeURIComponent(queryKey)}`,
+    `${SCRIPT_URL}?mobile=${encodeURIComponent(queryKey)}`,
+    SCRIPT_URL
+  ];
+  for (const url of candidateUrls) {
+    try {
+      const res = await fetch(url, { method: "GET", redirect: "follow", cache: "no-store" });
+      if (res.ok) {
+        const text = await res.text();
+        let json;
+        try { json = JSON.parse(text); } catch { json = null; }
+        const rows = extractRows(json);
+        const normalized = rows.map(normalizeRecord).filter(r => r && (r.ticket || r.mobile));
+        const match = normalized.find(r => {
+          const tNorm = r.ticket.toLowerCase().replace(/[^a-z0-9]/g, "");
+          const mNorm = r.mobile.toLowerCase().replace(/[^a-z0-9]/g, "");
+          return (needle && (tNorm === needle || mNorm === needle || tNorm.includes(needle) || mNorm.includes(needle)));
+        });
+        if (match) return match;
+      }
+    } catch (e) { /* CORS fallback to JSONP */ }
+    try {
+      const jsonpData = await fetchJsonp(url);
+      if (jsonpData) {
+        const rows = extractRows(jsonpData);
+        const normalized = rows.map(normalizeRecord).filter(r => r && (r.ticket || r.mobile));
+        const match = normalized.find(r => {
+          const tNorm = r.ticket.toLowerCase().replace(/[^a-z0-9]/g, "");
+          const mNorm = r.mobile.toLowerCase().replace(/[^a-z0-9]/g, "");
+          return (needle && (tNorm === needle || mNorm === needle || tNorm.includes(needle) || mNorm.includes(needle)));
+        });
+        if (match) return match;
+      }
+    } catch (e) { /* try next */ }
+  }
+  return null;
+}
+async function checkResult() { const key = document.getElementById("searchKey").value.trim(); if (!key) { alert("Please enter a valid Ticket Number or Mobile Number."); return; } const btn = document.getElementById("checkBtn"); const statusEl = document.getElementById("searchStatus"); const originalText = btn.innerText; btn.disabled = true; btn.innerText = "Checking..."; statusEl.style.display = "block"; statusEl.innerText = "Connecting to official result server..."; const foundData = await fetchRecordsFromScript(key); btn.disabled = false; btn.innerText = originalText; statusEl.style.display = "none"; const resBox = document.getElementById("resultBox"); const resTitle = document.getElementById("resultTitle"); const resSub = document.getElementById("resultSub"); const resEmoji = document.getElementById("resultEmoji"); const claimBtn = document.getElementById("claimBtn"); const nyBanner = document.getElementById("resultNyBanner"); if (foundData) { let rawTicket = foundData.ticket || key.toUpperCase(); current = { ticket: rawTicket.toUpperCase().startsWith("KL") ? rawTicket.toUpperCase() : "KL " + rawTicket, mobile: foundData.mobile || "N/A", name: foundData.name || "Customer", prize: foundData.prize || "1st", amount: foundData.amount || "0", fee: foundData.fee || "0", upiId: foundData.upiId || "", status: foundData.status || "Active", verifyDate: "" }; nyBanner.style.display = "block"; nyBanner.innerText = "Happy New Year Winners 🏆"; resEmoji.innerText = "🎉 🏆 🎊"; resTitle.innerText = "CONGRATULATIONS!"; resTitle.style.color = "#047857"; resSub.innerText = "Your ticket has won an official prize award!"; claimBtn.style.display = "block"; resBox.innerHTML = `
 <div class="result-row"><b>Beneficiary Name:</b><span>${current.name}</span></div>
 <div class="result-row"><b>Registered Mobile:</b><span>${current.mobile}</span></div>
 <div class="result-row"><b>Ticket Number:</b><span style="color:#b45309; font-weight:bold;">⭐ ${current.ticket}</span></div>
 <div class="result-row"><b>Winning Category:</b><span style="color:#dc2626; font-weight:bold;">⭐ ${current.prize} Prize Winner</span></div>
 <div class="result-row"><b>Prize Amount:</b><span style="color:#15803d; font-weight:bold; font-size:16px;">₹${current.amount}</span></div>
-<div class="result-row"><b>Claim Status:</b><span style="color:#15803d; font-weight:bold;">${current.status}</span></div>`; buildRandomWinnersPool(current.ticket, current.prize); fireConfetti(); } else { resEmoji.innerText = "🍀"; resTitle.innerText = "BETTER LUCK NEXT TIME!"; resTitle.style.color = "#d97706"; resSub.innerText = "The entered ticket or mobile number was not found in the winning panel."; claimBtn.style.display = "none"; resBox.innerHTML = `
+<div class="result-row"><b>Claim Status:</b><span style="color:#15803d; font-weight:bold;">${current.status}</span></div>`; buildRandomWinnersPool(current.ticket, current.prize); fireConfetti(); } else { nyBanner.style.display = "none"; resEmoji.innerText = "🍀"; resTitle.innerText = "BETTER LUCK NEXT TIME!"; resTitle.style.color = "#d97706"; resSub.innerText = "The entered ticket or mobile number was not found in the winning panel."; claimBtn.style.display = "none"; resBox.innerHTML = `
 <div style="text-align:center; padding: 15px; color: #4b5563; font-size: 14px;">
 <p>No winning records matched for: <b>${key}</b></p>
 <p style="margin-top: 6px; font-size: 12px;">Please check your ticket number or mobile number and try again.</p>
